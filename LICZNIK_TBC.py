@@ -45,7 +45,7 @@ def main():
         print(f"Gosp. {n}) krew: {round(dane["pieniadze_krew"], 2)}zł ({dane["krew"]} próbek) | tbc: {round(dane["pieniadze_tbc"], 2)}zł ({dane["tbc"]} próbek) ")
         print("-"*40)
 
-    print(f"NALEŻNOŚĆ Z WSZYSTKICH GOSPODARSTW = \033[1;38;2;255;0;0;48;2;144;255;144m{round(suma_kasy, 2)}zł\033[0m")
+    print(f"NALEŻNOŚĆ Z WSZYSTKICH GOSPODARSTW = {round(suma_kasy, 2)}zł BRUTTO \033[1;38;2;255;0;0;48;2;144;255;144m{policz_netto(suma_kasy)}zł NETTO\033[0m")
     print("policzono dla nowych stawek") if stawki == "N" else print("policzono dla starych stawek")
     print()
 
@@ -61,11 +61,26 @@ def policz_kase(ilosc_prob: int, pierwsza: float, dwa_do_piec: float, pow_piec: 
     return pierwsza + 4 * dwa_do_piec + (ilosc_prob - 5) * pow_piec
 
 
+def policz_netto(brutto: float) -> float:
+    zus = brutto * 0.1371
+    podstawa_1 = brutto - zus
+    zdrowotna = podstawa_1 * 0.09
+    podstawa_podatku = round(podstawa_1 - 250)
+    podatek = (podstawa_podatku * 0.12) - 300
+    podatek = max(0, podatek)
+    netto = brutto - zus - zdrowotna - podatek
+    return round(netto, 2)
+
+
 if __name__ == "__main__":
     while True:
-        choice = int(input("WYBIERZ: \n1 aby obliczyć \n2 aby wyjść\nWYBÓR: "))
+        choice = int(input("WYBIERZ: \n1 aby obliczyć PIENIĄDZE ZA BADANIE \n2 aby przeliczyć BRUTTO na NETTO\n3 aby wyjść\nWYBÓR: "))
         if choice == 1:
             main()
-        if choice == 2:
+        elif choice == 2:
+            netto = policz_netto(float(input("Podaj kwotę brutto: ")))
+            os.system('cls' if os.name == 'nt' else 'clear')
+            print(f"\nKwota netto: {netto}\n")
+        if choice == 3:
             break
         
